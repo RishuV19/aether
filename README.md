@@ -7,8 +7,8 @@
 **Real-time orbital simulation platform with AI-driven collision avoidance**
 
 [![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-Vercel-black?style=for-the-badge&logo=vercel)](https://frontend-silk-one-18fssednq0.vercel.app)
-[![Backend API](https://img.shields.io/badge/⚡_Backend_API-Render-46E3B7?style=for-the-badge&logo=render)](https://aether-acm-backend.onrender.com/docs)
-[![GitHub](https://img.shields.io/badge/GitHub-Divyav19%2FnasaIITD-181717?style=for-the-badge&logo=github)](https://github.com/Divyav19/nasaIITD)
+[![Backend API](https://img.shields.io/badge/⚡_Backend_API-Render-46E3B7?style=for-the-badge&logo=render)](https://aether-acm-backend-2vqi.onrender.com/docs)
+[![GitHub](https://img.shields.io/badge/GitHub-RishuV19%2Faether-181717?style=for-the-badge&logo=github)](https://github.com/RishuV19/aether)
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react)](https://react.dev)
@@ -25,7 +25,7 @@
 
 > **🔗 [https://frontend-silk-one-18fssednq0.vercel.app](https://frontend-silk-one-18fssednq0.vercel.app)**
 >
-> **⚡ Backend API Docs: [https://aether-acm-backend.onrender.com/docs](https://aether-acm-backend.onrender.com/docs)**
+> **⚡ Backend API Docs: [https://aether-acm-backend-2vqi.onrender.com/docs](https://aether-acm-backend-2vqi.onrender.com/docs)**
 
 The frontend is deployed on **Vercel** and the backend API on **Render** (free tier — first load may take ~30s to wake up).
 
@@ -381,7 +381,7 @@ Instead of large radial burns, AETHER uses tiny **2 m/s transverse ΔV** to shif
 
 **Divya** — [@Divyav19](https://github.com/Divyav19)
 
-Project Link: [https://github.com/Divyav19/nasaIITD](https://github.com/Divyav19/nasaIITD)
+Project Link: [https://github.com/RishuV19/aether](https://github.com/RishuV19/aether)
 
 ---
 

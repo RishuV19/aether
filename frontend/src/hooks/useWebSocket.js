@@ -15,13 +15,11 @@
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { API_BASE } from '../lib/api';
 
 const BASE_WS = (() => {
-  // Production: wss://aether-acm-backend.onrender.com
-  // Development: ws://localhost:8000
-  const base = import.meta.env.VITE_API_BASE ?? 'https://aether-acm-backend.onrender.com';
   // Convert http:// → ws://, https:// → wss://
-  return base.replace(/^http/, 'ws');
+  return API_BASE.replace(/^http/, 'ws');
 })();
 
 const WS_URL = `${BASE_WS}/api/ws/snapshot`;
