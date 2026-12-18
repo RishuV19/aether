@@ -32,21 +32,10 @@ class RefreshResponse(BaseModel):
 
 async def _background_reseed():
     """
-    Background coroutine: clear cache → fetch fresh TLEs → reseed engine.
+    Background coroutine: fetch fresh TLEs → reseed engine (preserving fallback cache on error).
     Runs in a thread so it doesn't block the event loop.
     """
-    log.info("[Admin] TLE refresh triggered — clearing cache...")
-
-    # Clear the cache directory
-    try:
-        if os.path.isdir(CACHE_DIR):
-            for fn in os.listdir(CACHE_DIR):
-                fp = os.path.join(CACHE_DIR, fn)
-                if os.path.isfile(fp):
-                    os.remove(fp)
-            log.info(f"[Admin] Cache cleared: {CACHE_DIR}")
-    except Exception as e:
-        log.warning(f"[Admin] Cache clear error: {e}")
+    log.info("[Admin] TLE refresh triggered — fetching fresh data from CelesTrak...")
 
     def _do_reseed():
         engine = get_engine()
@@ -54,7 +43,7 @@ async def _background_reseed():
 
         # Fetch fresh satellites
         from ..data.tle_fetcher import fetch_real_satellites, fetch_real_debris
-        sat_keps = fetch_real_satellites(now, max_count=80)
+        sat_keps = fetch_real_satellites(now, max_count=80, force_refresh=True)
         new_sats = {}
         for kep in sat_keps:
             try:
@@ -80,7 +69,7 @@ async def _background_reseed():
                 log.debug(f"[Admin] Skipping sat {kep.get('name')}: {ex}")
 
         # Fetch fresh debris
-        debris_keps = fetch_real_debris(now, max_count=2000)
+        debris_keps = fetch_real_debris(now, max_count=2000, force_refresh=True)
         new_debris = {}
         for kep in debris_keps:
             try:

@@ -1,6 +1,7 @@
 // Production: https://aether-acm-backend.onrender.com
 // Development: http://localhost:8000
-const BASE = import.meta.env.VITE_API_BASE ?? 'https://aether-acm-backend.onrender.com';
+export const API_BASE = import.meta.env.VITE_API_BASE ?? 'https://aether-acm-backend.onrender.com';
+const BASE = API_BASE;
 
 
 async function request(path, options = {}) {

@@ -12,8 +12,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-
-const BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000';
+import { API_BASE as BASE } from '../lib/api';
 
 const STRATEGY_COLORS = ['#20b4ff', '#00e5a0', '#ffd32a'];
 const STRATEGY_LABELS = ['Anti-Gravity Phasing', 'Standard Evasion', 'Max-Δv Emergency'];

@@ -11,8 +11,7 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
-
-const BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000';
+import { API_BASE as BASE } from '../lib/api';
 
 const RISK_COLOR = {
   NOMINAL:   'var(--color-green)',

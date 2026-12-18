@@ -32,8 +32,8 @@ CACHE_TTL_SECONDS = 7200  # 2 hours
 
 # Satellite groups to use as "managed" satellites
 SAT_GROUPS = [
-    "iridium",          # ~65 real Iridium sats (original constellation + NEXT)
-    "noaa",             # NOAA weather sats
+    "iridium-NEXT",     # Active Iridium NEXT LEO constellation
+    "weather",          # Active weather satellites
 ]
 
 # Debris groups — real collision debris clouds
@@ -42,8 +42,8 @@ DEBRIS_GROUPS = [
     "iridium-33-debris",    # ~110 debris from the same event
 ]
 
-# Fallback: smaller additional sat groups if primary fetch fails
-FALLBACK_SAT_GROUPS = ["stations", "weather"]  # ISS, Tianhe, weather sats
+# Fallback: smaller/legacy sat groups & bundled cache files if primary fetch fails
+FALLBACK_SAT_GROUPS = ["stations", "iridium", "noaa"]
 
 # ─── Cache helpers ────────────────────────────────────────────────────────────
 
@@ -54,18 +54,24 @@ def _cache_path(group: str) -> str:
     return os.path.join(CACHE_DIR, f"{group.replace('-', '_')}.json")
 
 
-def _load_cache(group: str) -> Optional[list[str]]:
-    """Return cached TLE lines if cache is fresh, else None."""
+def _load_cache(group: str, allow_stale: bool = False) -> Optional[list[str]]:
+    """Return cached TLE lines if fresh (or if allow_stale=True), else None."""
     path = _cache_path(group)
     if not os.path.exists(path):
         return None
     try:
         with open(path, "r") as f:
             data = json.load(f)
+        lines = data.get("lines")
+        if not isinstance(lines, list) or len(lines) < 3:
+            return None
         age = time.time() - data["fetched_at"]
         if age < CACHE_TTL_SECONDS:
             log.info(f"[TLE] Cache hit for '{group}' (age {age:.0f}s)")
-            return data["lines"]
+            return lines
+        if allow_stale:
+            log.warning(f"[TLE] Using stale cache fallback for '{group}' (age {age:.0f}s)")
+            return lines
         log.info(f"[TLE] Cache expired for '{group}' (age {age:.0f}s)")
     except Exception as e:
         log.warning(f"[TLE] Cache read error for '{group}': {e}")
@@ -83,11 +89,12 @@ def _save_cache(group: str, lines: list[str]):
 
 # ─── HTTP fetch ───────────────────────────────────────────────────────────────
 
-def _fetch_tle_group(group: str) -> Optional[list[str]]:
-    """Fetch raw TLE text from CelesTrak and return as list of lines."""
-    cached = _load_cache(group)
-    if cached is not None:
-        return cached
+def _fetch_tle_group(group: str, force_refresh: bool = False) -> Optional[list[str]]:
+    """Fetch raw TLE text from CelesTrak and return as list of lines, falling back to stale cache."""
+    if not force_refresh:
+        cached = _load_cache(group, allow_stale=False)
+        if cached is not None:
+            return cached
 
     url = CELESTRAK_BASE.format(group=group)
     log.info(f"[TLE] Fetching '{group}' from CelesTrak: {url}")
@@ -102,7 +109,7 @@ def _fetch_tle_group(group: str) -> Optional[list[str]]:
         # Validate — CelesTrak returns "Invalid query" on bad group name
         if "Invalid query" in text or len(text.strip()) < 60:
             log.warning(f"[TLE] '{group}' returned invalid/empty: {text[:80]!r}")
-            return None
+            return _load_cache(group, allow_stale=True)
 
         lines = [l.strip() for l in text.splitlines() if l.strip()]
         log.info(f"[TLE] '{group}' fetched {len(lines)} raw lines "
@@ -116,7 +123,7 @@ def _fetch_tle_group(group: str) -> Optional[list[str]]:
         log.warning(f"[TLE] URL error for '{group}': {e.reason}")
     except Exception as e:
         log.warning(f"[TLE] Unexpected error for '{group}': {e}")
-    return None
+    return _load_cache(group, allow_stale=True)
 
 
 # ─── TLE parsing ──────────────────────────────────────────────────────────────
@@ -226,7 +233,7 @@ def _tle_to_keplerian(block: dict, epoch: datetime) -> Optional[dict]:
 
 # ─── Public API ───────────────────────────────────────────────────────────────
 
-def fetch_real_satellites(epoch: datetime, max_count: int = 80) -> list[dict]:
+def fetch_real_satellites(epoch: datetime, max_count: int = 80, force_refresh: bool = False) -> list[dict]:
     """
     Fetch real satellite TLEs and return Keplerian elements.
 
@@ -243,7 +250,7 @@ def fetch_real_satellites(epoch: datetime, max_count: int = 80) -> list[dict]:
     for group in groups_to_try:
         if len(results) >= max_count:
             break
-        lines = _fetch_tle_group(group)
+        lines = _fetch_tle_group(group, force_refresh=force_refresh)
         if not lines:
             continue
         blocks = _parse_tle_blocks(lines)
@@ -259,7 +266,7 @@ def fetch_real_satellites(epoch: datetime, max_count: int = 80) -> list[dict]:
     return results
 
 
-def fetch_real_debris(epoch: datetime, max_count: int = 2000) -> list[dict]:
+def fetch_real_debris(epoch: datetime, max_count: int = 2000, force_refresh: bool = False) -> list[dict]:
     """
     Fetch real debris TLEs and return Keplerian elements.
     Uses Cosmos-2251 and Iridium-33 debris clouds.
@@ -276,7 +283,7 @@ def fetch_real_debris(epoch: datetime, max_count: int = 2000) -> list[dict]:
     for group in DEBRIS_GROUPS:
         if len(results) >= max_count:
             break
-        lines = _fetch_tle_group(group)
+        lines = _fetch_tle_group(group, force_refresh=force_refresh)
         if not lines:
             log.warning(f"[TLE] Could not fetch debris group '{group}', skipping")
             continue

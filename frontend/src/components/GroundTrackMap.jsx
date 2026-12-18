@@ -4,8 +4,8 @@ import {
   getTerminatorPoints,
   STATUS_COLORS,
 } from '../lib/geoUtils';
+import { API_BASE as BASE } from '../lib/api';
 
-const BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000';
 const TRAIL_POINTS = 120;   // kept for real-time pos accumulation (fallback only)
 const trailHistory = {};    // real-time rolling trail (fallback)
 
