@@ -65,6 +65,23 @@ html, body, #root {
   overflow: hidden;
 }
 
+html.story-landing-active {
+  height: auto;
+  min-height: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  background: #03050a;
+}
+
+html.story-landing-active body,
+html.story-landing-active #root {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+  background: #03050a;
+}
+
 body {
   font-family: var(--font-sans);
   background: var(--color-void);
@@ -112,6 +129,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   padding: 0 var(--gap-lg);
   background: rgba(7, 13, 23, 0.95);
   border-bottom: 1px solid var(--color-border);
@@ -123,6 +141,7 @@ body {
   display: flex;
   align-items: center;
   gap: var(--gap-sm);
+  flex-shrink: 0;
 }
 
 .logo-icon {

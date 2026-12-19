@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './index.css';
+
+import LandingPage          from './components/LandingPage';
 
 import { useVisualization } from './hooks/useVisualization';
 import { useSimulation }    from './hooks/useSimulation';
@@ -54,11 +56,11 @@ function TabBar({ tabs, active, onSelect }) {
   );
 }
 
-export default function App() {
+function DashboardView({ initialRightTab = 'telemetry', onBackToLanding }) {
   const { snapshot, error, loading, wsConnected } = useVisualization();
   const { step, stepping, stepSeconds, setStepSeconds } = useSimulation();
   const [selectedSat, setSelectedSat]   = useState(null);
-  const [rightTab, setRightTab]         = useState('telemetry');
+  const [rightTab, setRightTab]         = useState(initialRightTab);
   const [bottomTab, setBottomTab]       = useState('timeline');
 
   const stats      = snapshot?.stats ?? {};
@@ -144,6 +146,26 @@ export default function App() {
             aria-label="Advance simulation"
           >
             {stepping ? '⟳ Stepping...' : '▶ STEP SIM'}
+          </button>
+
+          <button
+            id="portal-back-btn"
+            type="button"
+            onClick={onBackToLanding}
+            style={{
+              background: 'rgba(255, 255, 255, 0.06)',
+              color: '#eeeff2',
+              border: '1px solid var(--color-border-bright)',
+              borderRadius: 'var(--radius-sm)',
+              padding: '5px 10px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: 11,
+              cursor: 'pointer',
+              letterSpacing: '0.06em',
+            }}
+            aria-label="Back to landing portal"
+          >
+            ← PORTAL
           </button>
         </div>
       </header>
@@ -287,4 +309,46 @@ export default function App() {
       </div>
     </div>
   );
+}
+
+export default function App() {
+  const [viewMode, setViewMode] = useState(() =>
+    window.location.hash === '#dashboard' ? 'dashboard' : 'landing'
+  );
+  const [initialTab, setInitialTab] = useState('telemetry');
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setViewMode(window.location.hash === '#dashboard' ? 'dashboard' : 'landing');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const handleLaunchDashboard = (tab = 'telemetry') => {
+    setInitialTab(tab);
+    setViewMode('dashboard');
+    if (window.location.hash !== '#dashboard') {
+      window.history.pushState(null, '', '#dashboard');
+    }
+  };
+
+  const handleBackToLanding = () => {
+    setViewMode('landing');
+    if (window.location.hash === '#dashboard') {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    }
+  };
+
+  if (viewMode === 'dashboard') {
+    return (
+      <DashboardView
+        key={initialTab}
+        initialRightTab={initialTab}
+        onBackToLanding={handleBackToLanding}
+      />
+    );
+  }
+
+  return <LandingPage onLaunchDashboard={handleLaunchDashboard} />;
 }
